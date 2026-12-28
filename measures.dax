@@ -1,0 +1,33 @@
+-- Value of the product lines that are no cancellation
+Sold = CALCULATE(SUM(Lines[Value]), Lines[Type] = "Sale")
+
+-- Cancellations are negative in the file, so the sign is turned
+Cancelled = -1 * CALCULATE(SUM(Lines[Value]), Lines[Type] = "Cancellation")
+
+Cancellation rate = DIVIDE([Cancelled], [Sold])
+
+-- The same two without the lines of £50,000 or more. The filter replaces what is chosen in the slicer
+Cancelled other orders = CALCULATE([Cancelled], Lines[Line size] = "Under £50,000")
+
+Rate other orders = CALCULATE([Cancellation rate], Lines[Line size] = "Under £50,000")
+
+-- The two parts of the chart by month. With KEEPFILTERS the choice in the slicer still counts
+Cancelled small orders = CALCULATE([Cancelled], KEEPFILTERS(Lines[Line size] = "Under £50,000"))
+
+Cancelled big orders = CALCULATE([Cancelled], KEEPFILTERS(Lines[Line size] = "£50,000 or more"))
+
+-- Orders with a line of £50,000 or more that was cancelled. None when the slicer leaves them out
+Big orders = CALCULATE(DISTINCTCOUNT(Lines[Invoice]), Lines[Type] = "Cancellation", KEEPFILTERS(Lines[Line size] = "£50,000 or more"))
+
+Share of big orders = DIVIDE([Cancelled big orders], [Cancelled])
+
+-- How the cancelled value is spread over the time between order and cancellation
+Share of cancelled = DIVIDE([Cancelled], CALCULATE([Cancelled], ALL(Lines[Taken back])))
+
+Share within 24 hours = DIVIDE(CALCULATE([Cancelled], Lines[Taken back] = "Within 24 hours"), [Cancelled])
+
+Line count = COUNTROWS(Lines)
+
+Cancelled lines = CALCULATE([Line count], Lines[Type] = "Cancellation")
+
+Lines without customer = CALCULATE([Line count], DimCustomer[Customer] = "No id")
