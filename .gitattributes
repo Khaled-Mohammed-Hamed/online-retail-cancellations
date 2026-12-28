@@ -1,0 +1,2 @@
+# queries.m is Power Query, GitHub reads .m as Wolfram Language
+*.m linguist-language=Power-Query
